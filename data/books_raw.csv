@@ -1,0 +1,52 @@
+isbn,title,google_title,authors,publisher,release_date,genres,average_rating,review_count,rating_source,buy_price,starting_stock,copies_sold,stock
+9780006167242,The ABC Murders,The ABC Murders,Agatha Christie,HarperCollins,1993-01-01,Mystery,3.9,62,generated,12.99,57,0,57
+9780007136834,And Then There Were None,And Then There Were None,Agatha Christie,HarperCollins UK,2003-01-01,Mystery,3.8,68,generated,29.99,49,9,40
+9780061753824,Murder on the Orient Express,Murder on the Orient Express,Agatha Christie,HarperCollins,2003-10-28,Mystery,3.8,198,generated,4.99,54,8,46
+9780061991127,Good Omens,Good Omens,Terry Pratchett; Neil Gaiman,HarperCollins,2011-06-28,Fantasy,4.2,26,generated,7.99,50,8,42
+9780141969183,Me Before You,Me Before You,Jojo Moyes,Penguin,2012-01-02,Romance,4.0,40,google,27.99,25,2,23
+9780241444153,Becoming,Becoming: a Guided Journal for Discovering Your Voice,Michelle Obama,Viking,2019-11-19,Biography,4.6,320,generated,29.99,40,8,32
+9780307272119,The Girl with the Dragon Tattoo,The Girl with the Dragon Tattoo,Stieg Larsson,Vintage Crime/Black Lizard,2008-09-16,Mystery; Thriller,4.0,353,google,6.99,56,0,56
+9780307588388,Gone Girl,Gone Girl,Gillian Flynn,Ballantine Books,2012-06-05,Thriller; Mystery,3.5,150,google,11.99,55,2,53
+9780307887450,Ready Player One,Ready Player One,Ernest Cline,Ballantine Books,2011-08-16,Science Fiction; Thriller,4.5,306,google,9.99,36,2,34
+9780312854027,Ender's Game,Ender's Game,Orson Scott Card,Tor Books,1992-01-01,Science Fiction,4.0,484,generated,16.99,15,5,10
+9780340822548,Dune,Dune,Frank Herbert,New English Library,2001-06-22,Science Fiction,4.2,78,generated,9.99,3,3,0
+9780345472328,Mindset,Mindset,Carol S. Dweck,Ballantine Books,2007-12-26,Self-Help,3.4,313,generated,14.99,59,4,55
+9780349140438,Steve Jobs,Steve Jobs,Walter Isaacson,Abacus,2015-01-27,Biography,4.4,430,generated,12.99,56,9,47
+9780385050470,Foundation,Foundation,Isaac Asimov,Doubleday Books,1951-01-01,Science Fiction,4.5,130,generated,19.99,21,0,21
+9780385504218,The Da Vinci Code,The Da Vinci Code,Dan Brown,Vintage,2003-03-18,Thriller; Mystery,4.0,690,google,9.99,55,0,55
+9780385699143,Outlander,Outlander,Diana Gabaldon,Doubleday Canada,1991-06-01,Romance; Historical Fiction,3.7,17,generated,9.99,35,2,33
+9780440211457,The Firm,The Firm,John Grisham,Dell,1992-01-01,Thriller,3.4,56,generated,24.99,56,6,50
+9780440221470,The Runaway Jury,The Runaway Jury,John Grisham,Dell,1997-01-01,Thriller,4.0,304,generated,14.99,60,6,54
+9780441478125,The Left Hand of Darkness,The Left Hand of Darkness,Ursula K. Le Guin,Penguin,1987-03-15,Science Fiction,4.5,31,generated,24.99,35,0,35
+9780547951973,The Hobbit,The Hobbit,J. R. R. Tolkien,HarperCollins,2012-02-15,Fantasy,4.5,142,google,11.99,52,4,48
+9780553262506,A Wizard of Earthsea,A Wizard of Earthsea,Ursula K. Le Guin,Spectra,1968-01-01,Fantasy,4.6,36,generated,29.99,42,7,35
+9780575097384,The Way of Kings,The Way of Kings,Brandon Sanderson,Hachette UK,2010-12-30,Fantasy,4.5,23,google,16.99,18,0,18
+9780679603856,The Power of Habit,The Power of Habit,Charles Duhigg,Random House,2012-02-28,Self-Help,4.0,57,google,10.99,4,4,0
+9780743264747,Einstein: His Life and Universe,Einstein,Walter Isaacson,Simon & Schuster,2008-05-13,Biography,4.2,52,generated,17.99,35,3,32
+9780743412391,Angels & Demons,Angels & Demons,Dan Brown,Simon & Schuster,2005-05-03,Thriller,4.0,237,google,9.99,15,1,14
+9780756413712,The Name of the Wind,The Name of the Wind: 10th Anniversary Deluxe Edition,Patrick Rothfuss,Penguin,2017-10-03,Fantasy,3.9,138,generated,9.99,17,11,6
+9780759514713,The Lincoln Lawyer,The Lincoln Lawyer,Michael Connelly,"Little, Brown",2005-10-01,Mystery; Thriller,4.5,12,google,9.99,45,0,45
+9780795336409,The 7 Habits of Highly Effective People,The 7 Habits of Highly Effective People,Stephen R. Covey,Rosetta Books,2013-11-15,Self-Help,3.4,378,generated,27.99,26,3,23
+9780804139021,The Martian,The Martian,Andy Weir,Ballantine Books,2014-02-11,Science Fiction,4.0,113,generated,9.99,44,1,43
+9780857528124,Lessons in Chemistry,Lessons in Chemistry,Bonnie Garmus,Doubleday UK,2022-04-05,Historical Fiction,4.4,332,generated,22.99,50,5,45
+9781101442197,The Pillars of the Earth,The Pillars of the Earth,Ken Follett,Penguin,2010-06-29,Historical Fiction,4.0,27,generated,10.99,58,1,57
+9781250301710,The Silent Patient,The Silent Patient,Alex Michaelides,Celadon Books,2019-02-05,Thriller; Mystery,4.0,10,google,12.99,48,1,47
+9781408834947,Crown of Midnight,Crown of Midnight,Sarah J. Maas,A&C Black,2013-01-01,Fantasy; Romance,4.1,248,generated,12.99,31,1,30
+9781429914567,Mistborn: The Final Empire,Mistborn,Brandon Sanderson,Macmillan,2010-04-01,Fantasy,4.5,76,google,9.99,20,2,18
+9781447283065,The Nightingale,The Nightingale,Kristin Hannah,Pan Macmillan,2015-01-29,Historical Fiction,4.1,88,generated,16.99,36,15,21
+9781455586660,Deep Work,Deep Work,Cal Newport,Grand Central Publishing,2016-01-05,Self-Help,3.7,166,generated,9.99,3,1,2
+9781471154638,November 9,November 9,Colleen Hoover,Simon & Schuster,2015-11-10,Romance,4.0,62,generated,22.99,15,4,11
+9781476728766,The Wright Brothers,The Wright Brothers,David McCullough,Simon & Schuster,2015-05-05,Biography,4.5,32,generated,14.99,32,1,31
+9781501110375,It Ends with Us,It Ends with Us,Colleen Hoover,Simon & Schuster,2016-08-02,Romance,4.2,387,generated,11.99,42,1,41
+9781501173219,All the Light We Cannot See,All the Light We Cannot See,Anthony Doerr,Simon & Schuster,2017-04-04,Historical Fiction,4.5,48,generated,24.99,59,4,55
+9781526634450,Throne of Glass,Throne of Glass,Sarah J. Maas,Bloomsbury Publishing,2020-10-01,Fantasy,4.1,61,generated,19.99,45,1,44
+9781529100624,Project Hail Mary,Project Hail Mary,Andy Weir,Del Rey,2021-01-01,Science Fiction,4.7,45,generated,17.99,28,9,19
+9781568652429,The Notebook,The Notebook,Nicholas Sparks,GuildAmerica Books,1996-12-01,Romance,3.9,17,generated,22.99,55,10,45
+9781594489600,The Kite Runner,The Kite Runner,Khaled Hosseini,Riverhead Books (Hardcover),2007-01-01,Historical Fiction,4.4,76,generated,18.99,40,3,37
+9781607962175,How to Win Friends and Influence People,How to Win Friends and Influence People,Dale Carnegie,WWW.Snowballpublishing.com,2010-06-01,Self-Help,3.8,58,generated,14.99,53,6,47
+9781742371603,The Black Echo,The Black Echo,Michael Connelly,Allen & Unwin,2009-01-01,Mystery,3.6,338,generated,17.99,57,5,52
+9781786330512,Educated,Educated,Tara Westover,Hutchinson,2018-02-15,Biography,4.2,161,generated,27.99,24,0,24
+9781804225783,Atomic Habits,Atomic Habits,James Clear,Avery,2018-10-16,Self-Help,4.3,1056,generated,12.99,56,3,53
+9781853260001,Pride and Prejudice,Pride and Prejudice,Jane Austen,Wordsworth Editions,1992-01-01,Romance,4.1,49,generated,12.99,44,6,38
+9781904633006,Emma,Emma,Jane Austen,Collector's Library,2003-01-01,Romance,3.8,102,generated,9.99,45,6,39
+9781982185831,I'm Glad My Mom Died,I'm Glad My Mom Died,Jennette McCurdy,Simon & Schuster,2025-11-18,Biography,4.1,23,generated,9.99,18,1,17
