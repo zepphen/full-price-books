@@ -17,9 +17,9 @@ It tracks books, authors, publishers, genres, customers, orders and price change
 |---|---|
 | `sql/` | SQL files, numbered in the order to run them |
 | `data/` | Raw book data pulled from the Google Books API |
-| `scripts/` | `fetch_books.py` (builds the data), `package_submission.py` (packages a Canvas submission) |
+| `scripts/` | `02_fetch_books.py` (builds the data), `package_submission.py` (packages a Canvas submission) |
 | `dashboard/` | Web dashboard connected to the database (extra credit) |
-| `docs/` | Final report, ERD and demo materials |
+| `backup/` | MySQL Workbench export of the full database (schema, data, triggers, procedures, function, view) |
 
 ## Recreating the database
 
@@ -34,11 +34,11 @@ Run the files in `sql/` in order on MySQL 8:
 
 ## Regenerating the data
 
-`scripts/fetch_books.py` looks up each book on Google Books and writes the 02a/02b SQL files. It needs a Google Books API key in an environment variable:
+`scripts/02_fetch_books.py` looks up each book on Google Books and writes the 02a/02b SQL files. It needs a Google Books API key in an environment variable:
 
 ```bash
 export GOOGLE_BOOKS_API_KEY="your-key"
-python3 scripts/fetch_books.py
+python3 scripts/02_fetch_books.py
 ```
 
 The key is read from the environment and is never stored in this repository.
