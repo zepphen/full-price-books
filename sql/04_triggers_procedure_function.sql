@@ -208,7 +208,8 @@ END$$
 --             every order in the range.
 -- Errors:   Raises an error if the start date is after the end date.
 -- Usage:    CALL sp_revenue_report('2026-10-01', '2026-10-31', @rev);
---           SELECT @rev;
+--           SELECT CAST(@rev AS DECIMAL(10, 2));  -- @ variables don't keep the
+--           DECIMAL(10,2) type, so cast to show exactly 2 decimals
 -- =====================================================================
 CREATE PROCEDURE sp_revenue_report(
     IN  p_start_date    DATE,
@@ -470,11 +471,11 @@ LIMIT 5;
 -- ---------------------------------------------------------------------
 -- 4a. Revenue for the last 90 days (includes the demo order from today)
 CALL sp_revenue_report(CURDATE() - INTERVAL 90 DAY, CURDATE(), @revenue);
-SELECT @revenue AS total_revenue_last_90_days;
+SELECT CAST(@revenue AS DECIMAL(10, 2)) AS total_revenue_last_90_days;
 
 -- 4b. Revenue for all time
 CALL sp_revenue_report('1900-01-01', CURDATE(), @all_time);
-SELECT @all_time AS total_revenue_all_time;
+SELECT CAST(@all_time AS DECIMAL(10, 2)) AS total_revenue_all_time;
 
 -- ---------------------------------------------------------------------
 -- DEMO 5: DELETE trigger (trg_order_details_after_delete)
