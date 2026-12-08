@@ -353,8 +353,8 @@ DELIMITER ;
 --           book_genres and order_details so reports can select from one
 --           "table" instead of repeating those joins every time.
 -- Records:  One row per book in inventory -- every book, including books
---           that have never been ordered (those show copies_sold = 0 and
---           revenue = 0.00). It always reflects the current data.
+--           that have never been ordered (those show copies_sold = 0,
+--           unique_customers = 0 and revenue = 0.00). It always reflects the current data.
 -- Columns:  isbn            the book's ISBN-13
 --           book_name       title
 --           authors         all authors, "First Last", comma-separated
@@ -365,10 +365,15 @@ DELIMITER ;
 --           average_rating  average reader rating (1.0 - 5.0)
 --           review_count    number of reviews behind that rating
 --           copies_sold     total copies sold across all orders
+--           unique_customers number of different customers who bought it
 --           revenue         copies_sold x buy_price (at the current price)
 -- Notes:    Authors and genres are gathered with correlated subqueries so
 --           a book with 2 authors or 2 genres is not double-counted in
 --           the sales totals.
+--           unique_customers uses COUNT(DISTINCT): a customer who buys the
+--           same book in two separate orders is counted once, not twice.
+--           Joining orders does not change copies_sold or revenue, since
+--           every order line belongs to exactly one order.
 -- Usage:    SELECT * FROM v_book_sales ORDER BY revenue DESC;
 -- =====================================================================
 CREATE OR REPLACE VIEW v_book_sales AS
@@ -389,10 +394,12 @@ SELECT i.isbn,
        i.average_rating,
        i.review_count,
        COALESCE(SUM(od.quantity), 0)                    AS copies_sold,
+       COUNT(DISTINCT o.customer_id)                    AS unique_customers,
        COALESCE(SUM(od.quantity), 0) * i.buy_price      AS revenue
 FROM inventory i
 JOIN publishers p          ON p.publisher_id = i.publisher_id
 LEFT JOIN order_details od ON od.isbn        = i.isbn
+LEFT JOIN orders o         ON o.order_id     = od.order_id
 GROUP BY i.isbn, i.book_name, p.publisher_name, i.buy_price,
          i.stock, i.average_rating, i.review_count;
 
@@ -496,8 +503,10 @@ FROM inventory WHERE isbn = @demo_isbn;
 -- ---------------------------------------------------------------------
 -- DEMO 6: VIEW (v_book_sales)
 -- ---------------------------------------------------------------------
--- 6a. Top 10 best-selling books, read straight from the view
-SELECT book_name, authors, genres, copies_sold, revenue, stock
+-- 6a. Top 10 best-selling books, read straight from the view.
+--     unique_customers (COUNT DISTINCT) can be lower than the number of
+--     orders: e.g. one customer bought the same book in two orders.
+SELECT book_name, authors, genres, copies_sold, unique_customers, revenue, stock
 FROM v_book_sales
 ORDER BY copies_sold DESC, revenue DESC
 LIMIT 10;
