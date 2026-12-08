@@ -113,3 +113,7 @@ The key is never stored in this repository.
 ## ◆ Data attribution
 
 Book information was retrieved through the Google Books API and is used for non-commercial coursework. Customers, orders and stock levels are generated sample data, and no real people are represented.
+
+## ◆ Status
+
+Demo video due 12/7, 11:59 PM. Final project (PDF + files) due 12/8, 11:59 PM.
