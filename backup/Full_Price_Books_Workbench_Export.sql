@@ -1,8 +1,7 @@
-CREATE DATABASE  IF NOT EXISTS `fullpriceb_b2fa154212_database` /*!40100 DEFAULT CHARACTER SET utf8mb3 */ /*!80016 DEFAULT ENCRYPTION='N' */;
-USE `fullpriceb_b2fa154212_database`;
+CREATE DATABASE  IF NOT EXISTS `full_price_books_db` /*!40100 DEFAULT CHARACTER SET utf8mb3 */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `full_price_books_db`;
 -- MySQL dump 10.13  Distrib 8.0.46, for macos15 (arm64)
 --
--- Host: fullpriceb-b2fa154212-wpdbserver.mysql.database.azure.com    Database: fullpriceb_b2fa154212_database
 -- ------------------------------------------------------
 -- Server version	8.0.46-azure
 
@@ -397,11 +396,11 @@ SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = @saved_cs_client;
 
 --
--- Dumping events for database 'fullpriceb_b2fa154212_database'
+-- Dumping events for database 'full_price_books_db'
 --
 
 --
--- Dumping routines for database 'fullpriceb_b2fa154212_database'
+-- Dumping routines for database 'full_price_books_db'
 --
 /*!50003 DROP FUNCTION IF EXISTS `fn_order_total` */;
 /*!50003 SET @saved_cs_client      = @@character_set_client */ ;
