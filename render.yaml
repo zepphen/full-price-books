@@ -1,0 +1,18 @@
+# Render Blueprint for the Full Price Books dashboard.
+# Spec: https://render.com/docs/blueprint-spec
+#
+# Secrets: after the first sync, open the service -> Environment -> Secret Files
+# and add a file named "secrets.toml" containing the [mysql] block
+# (see dashboard/secrets.toml.example). Render mounts it at
+# /etc/secrets/secrets.toml; dashboard/docker-entrypoint.sh links it to where
+# Streamlit looks. Secret files cannot be declared in this file.
+services:
+  - type: web
+    name: fpb-dashboard
+    runtime: docker
+    plan: starter  # paid (~$7/mo, always on); use "free" to try it out (sleeps when idle)
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health

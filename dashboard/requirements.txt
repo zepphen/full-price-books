@@ -1,4 +1,6 @@
-streamlit>=1.37
-pandas
-pymysql
-certifi
+# Runtime dependencies for the dashboard (Python 3.11 to 3.14).
+streamlit>=1.50,<2
+pandas>=2.2,<4
+altair>=5,<7
+pymysql>=1.1,<2
+certifi>=2024.2.2
