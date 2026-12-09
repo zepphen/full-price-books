@@ -2,7 +2,7 @@
 
 A read-only Streamlit dashboard on top of the Full Price Books MySQL 8 database (Azure Database for MySQL). It only reads data and never writes to the database.
 
-- **Live app:** LIVE_LINK_HERE
+- **Live app:** https://fullpricebooks.com
 - **Repository:** https://github.com/zepphen/full-price-books
 
 ## What it shows

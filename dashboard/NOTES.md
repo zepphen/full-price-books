@@ -49,7 +49,7 @@ See [`dashboard/README.md`](README.md#deploy-on-streamlit-community-cloud) for t
 1. share.streamlit.io → Create app → repo `zepphen/full-price-books`, branch `main`, main file `dashboard/app.py`. It picks up `dashboard/requirements.txt` automatically.
 2. Advanced settings → Python 3.12; Secrets: paste the `[mysql]` block with the real values.
 3. Private repo: Streamlit Cloud needs GitHub access to it. The grader also needs the repo link to work → make the repo public (check history for secrets first) or add the professor/TA.
-4. Put the live URL into `dashboard/README.md` in place of `LIVE_LINK_HERE`.
+4. Live URL: https://fullpricebooks.com (Render, custom domain via Cloudflare DNS, set up 12/8).
 
 **Render (later):** `render.yaml` + `Dockerfile`. New → Blueprint, then add a Secret File named `secrets.toml` (mounted at `/etc/secrets/secrets.toml`; `dashboard/docker-entrypoint.sh` links it to `~/.streamlit/secrets.toml`). Alternatively set the whole TOML in env var `STREAMLIT_SECRETS_TOML`. The blueprint is for one service on `main`; the dev/staging services in the plan below would be added as more entries.
 
