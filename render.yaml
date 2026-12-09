@@ -12,7 +12,8 @@ services:
     runtime: docker
     plan: starter  # paid (~$7/mo, always on); use "free" to try it out (sleeps when idle)
     branch: main
-    autoDeploy: true
+    # Deploy main only after the GitHub Actions checks (dashboard-ci) pass.
+    autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /_stcore/health
