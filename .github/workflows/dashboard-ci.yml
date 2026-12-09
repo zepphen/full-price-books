@@ -1,0 +1,75 @@
+name: dashboard-ci
+
+on:
+  push:
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-ci.yml"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "render.yaml"
+      - ".streamlit/config.toml"
+  pull_request:
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-ci.yml"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "render.yaml"
+      - ".streamlit/config.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Compile and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            dashboard/requirements.txt
+            dashboard/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r dashboard/requirements.txt -r dashboard/requirements-dev.txt
+
+      - name: Compile
+        run: python -m py_compile dashboard/*.py
+
+      - name: Tests (offline, no database)
+        run: python -m pytest dashboard/tests -q
+
+  docker:
+    name: Docker build and health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t fpb-dashboard:ci .
+
+      - name: Start container and wait for /_stcore/health
+        run: |
+          docker run -d --name fpb -p 8501:8501 fpb-dashboard:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8501/_stcore/health; then echo; echo "healthy"; exit 0; fi
+            sleep 2
+          done
+          docker logs fpb
+          exit 1
