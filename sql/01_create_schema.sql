@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS inventory (
     release_date DATE NOT NULL,
     buy_price DECIMAL(6, 2) NOT NULL,
     stock INT NOT NULL DEFAULT 0,
-    average_rating DECIMAL(10, 1) DEFAULT NULL,
+    average_rating DECIMAL(2, 1) DEFAULT NULL,
     review_count INT NOT NULL DEFAULT 0,
     PRIMARY KEY (isbn),
     CONSTRAINT fk_inventory_publishers
