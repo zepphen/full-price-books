@@ -85,7 +85,7 @@ full-price-books/
 │   └── 05_reset_data.sql
 ├── backup/       ▸ MySQL Workbench export of the full database
 ├── data/         ▸ raw book data pulled from Google Books
-├── scripts/      ▸ data generator and submission packager
+├── scripts/      ▸ data generator (Google Books)
 ├── dashboard/    ▸ Streamlit dashboard, its tests and setup guide
 ├── docs/         ▸ ERD and other documents
 ├── .github/      ▸ CI workflow (tests and Docker build)
