@@ -136,3 +136,21 @@ The key is never stored in this repository.
 ## ◆ Data attribution
 
 Book information was retrieved through the Google Books API and is used for non-commercial coursework. Customers, orders and stock levels are generated sample data, and no real people are represented.
+
+## ◆ LLM/AI Disclosure
+
+### To ensure the ethical use of AI tools, we'd like to disclose the following:
+
+The following LLM/AI models were used for hands-on agentic development:
+- Claude Opus 5.5 (Anthropic)
+
+The following tools were used: 
+- Claude Code
+- Parley Claude Connector for Discord
+
+These tools were used for:
+- Repository creation assistance and organization
+- Streamlit Web-Dashboard Development
+- Small fixes to overall project
+
+All fixes were agreed upon via Discord before being pushed to GitHub. All LLM/AI output was reviewed and tested before being pushed to GitHub. These tools were used purely to enhance/assist in our learning and collaboration during this project.
