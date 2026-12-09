@@ -164,7 +164,7 @@ CREATE TABLE `inventory` (
   `release_date` date NOT NULL,
   `buy_price` decimal(6,2) NOT NULL,
   `stock` int NOT NULL DEFAULT '0',
-  `average_rating` decimal(2,1) NOT NULL DEFAULT '1.0',
+  `average_rating` decimal(2,1) DEFAULT NULL,
   `review_count` int NOT NULL DEFAULT '0',
   PRIMARY KEY (`isbn`),
   KEY `fk_inventory_publishers` (`publisher_id`),
@@ -194,7 +194,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_inventory_after_update` AFTER UPDATE ON `inventory` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trg_inventory_after_update` AFTER UPDATE ON `inventory` FOR EACH ROW BEGIN
     IF OLD.buy_price <> NEW.buy_price THEN
         INSERT INTO price_history (isbn, old_price, new_price)
         VALUES (NEW.isbn, OLD.buy_price, NEW.buy_price);
@@ -243,7 +243,7 @@ UNLOCK TABLES;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_order_details_before_insert` BEFORE INSERT ON `order_details` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trg_order_details_before_insert` BEFORE INSERT ON `order_details` FOR EACH ROW BEGIN
     DECLARE v_in_stock INT;
 
     -- A line item must order at least one copy
@@ -282,7 +282,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
 DELIMITER ;;
-/*!50003 CREATE*/ /*!50017 */ /*!50003 TRIGGER `trg_order_details_after_delete` AFTER DELETE ON `order_details` FOR EACH ROW BEGIN
+/*!50003 CREATE*/ /*!50003 TRIGGER `trg_order_details_after_delete` AFTER DELETE ON `order_details` FOR EACH ROW BEGIN
     UPDATE inventory
     SET stock = stock + OLD.quantity
     WHERE isbn = OLD.isbn;
@@ -307,7 +307,7 @@ CREATE TABLE `orders` (
   PRIMARY KEY (`order_id`),
   KEY `fk_orders_customers` (`customer_id`),
   CONSTRAINT `fk_orders_customers` FOREIGN KEY (`customer_id`) REFERENCES `customers` (`customer_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=83 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB AUTO_INCREMENT=80 DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -336,7 +336,7 @@ CREATE TABLE `price_history` (
   PRIMARY KEY (`history_id`),
   KEY `fk_price_history_inventory` (`isbn`),
   CONSTRAINT `fk_price_history_inventory` FOREIGN KEY (`isbn`) REFERENCES `inventory` (`isbn`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb3;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -345,7 +345,6 @@ CREATE TABLE `price_history` (
 
 LOCK TABLES `price_history` WRITE;
 /*!40000 ALTER TABLE `price_history` DISABLE KEYS */;
-INSERT INTO `price_history` VALUES (1,'9780006167242',12.99,14.99,'2026-11-26 03:13:02'),(2,'9780006167242',14.99,12.99,'2026-11-26 03:13:03');
 /*!40000 ALTER TABLE `price_history` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -392,12 +391,9 @@ SET @saved_cs_client     = @@character_set_client;
  1 AS `average_rating`,
  1 AS `review_count`,
  1 AS `copies_sold`,
+ 1 AS `unique_customers`,
  1 AS `revenue`*/;
 SET character_set_client = @saved_cs_client;
-
---
--- Dumping events for database 'full_price_books_db'
---
 
 --
 -- Dumping routines for database 'full_price_books_db'
@@ -412,7 +408,7 @@ SET character_set_client = @saved_cs_client;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
 DELIMITER ;;
-CREATE  FUNCTION `fn_order_total`(p_order_id INT) RETURNS decimal(10,2)
+CREATE FUNCTION `fn_order_total`(p_order_id INT) RETURNS decimal(10,2)
     READS SQL DATA
 BEGIN
     DECLARE v_total DECIMAL(10, 2);
@@ -440,7 +436,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
 DELIMITER ;;
-CREATE  PROCEDURE `sp_add_order`(
+CREATE PROCEDURE `sp_add_order`(
     IN  p_customer_id INT,
     IN  p_items       VARCHAR(1000),
     OUT p_order_id    INT
@@ -525,7 +521,7 @@ DELIMITER ;
 /*!50003 SET @saved_sql_mode       = @@sql_mode */ ;
 /*!50003 SET sql_mode              = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO' */ ;
 DELIMITER ;;
-CREATE  PROCEDURE `sp_revenue_report`(
+CREATE PROCEDURE `sp_revenue_report`(
     IN  p_start_date    DATE,
     IN  p_end_date      DATE,
     OUT p_total_revenue DECIMAL(10, 2)
@@ -575,8 +571,8 @@ DELIMITER ;
 /*!50001 SET character_set_results     = utf8mb4 */;
 /*!50001 SET collation_connection      = utf8mb4_0900_ai_ci */;
 /*!50001 CREATE ALGORITHM=UNDEFINED */
-/*!50013  SQL SECURITY DEFINER */
-/*!50001 VIEW `v_book_sales` AS select `i`.`isbn` AS `isbn`,`i`.`book_name` AS `book_name`,(select group_concat(concat(`a`.`first_name`,' ',`a`.`last_name`) order by `a`.`last_name` ASC separator ', ') from (`book_authors` `ba` join `authors` `a` on((`a`.`author_id` = `ba`.`author_id`))) where (`ba`.`isbn` = `i`.`isbn`)) AS `authors`,`p`.`publisher_name` AS `publisher_name`,(select group_concat(`g`.`genre_name` order by `g`.`genre_name` ASC separator ', ') from (`book_genres` `bg` join `genres` `g` on((`g`.`genre_id` = `bg`.`genre_id`))) where (`bg`.`isbn` = `i`.`isbn`)) AS `genres`,`i`.`buy_price` AS `buy_price`,`i`.`stock` AS `stock`,`i`.`average_rating` AS `average_rating`,`i`.`review_count` AS `review_count`,coalesce(sum(`od`.`quantity`),0) AS `copies_sold`,(coalesce(sum(`od`.`quantity`),0) * `i`.`buy_price`) AS `revenue` from ((`inventory` `i` join `publishers` `p` on((`p`.`publisher_id` = `i`.`publisher_id`))) left join `order_details` `od` on((`od`.`isbn` = `i`.`isbn`))) group by `i`.`isbn`,`i`.`book_name`,`p`.`publisher_name`,`i`.`buy_price`,`i`.`stock`,`i`.`average_rating`,`i`.`review_count` */;
+/*!50013 SQL SECURITY DEFINER */
+/*!50001 VIEW `v_book_sales` AS select `i`.`isbn` AS `isbn`,`i`.`book_name` AS `book_name`,(select group_concat(concat(`a`.`first_name`,' ',`a`.`last_name`) order by `a`.`last_name` ASC separator ', ') from (`book_authors` `ba` join `authors` `a` on((`a`.`author_id` = `ba`.`author_id`))) where (`ba`.`isbn` = `i`.`isbn`)) AS `authors`,`p`.`publisher_name` AS `publisher_name`,(select group_concat(`g`.`genre_name` order by `g`.`genre_name` ASC separator ', ') from (`book_genres` `bg` join `genres` `g` on((`g`.`genre_id` = `bg`.`genre_id`))) where (`bg`.`isbn` = `i`.`isbn`)) AS `genres`,`i`.`buy_price` AS `buy_price`,`i`.`stock` AS `stock`,`i`.`average_rating` AS `average_rating`,`i`.`review_count` AS `review_count`,coalesce(sum(`od`.`quantity`),0) AS `copies_sold`,count(distinct `o`.`customer_id`) AS `unique_customers`,(coalesce(sum(`od`.`quantity`),0) * `i`.`buy_price`) AS `revenue` from (((`inventory` `i` join `publishers` `p` on((`p`.`publisher_id` = `i`.`publisher_id`))) left join `order_details` `od` on((`od`.`isbn` = `i`.`isbn`))) left join `orders` `o` on((`o`.`order_id` = `od`.`order_id`))) group by `i`.`isbn`,`i`.`book_name`,`p`.`publisher_name`,`i`.`buy_price`,`i`.`stock`,`i`.`average_rating`,`i`.`review_count` */;
 /*!50001 SET character_set_client      = @saved_cs_client */;
 /*!50001 SET character_set_results     = @saved_cs_results */;
 /*!50001 SET collation_connection      = @saved_col_connection */;
@@ -590,4 +586,4 @@ DELIMITER ;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-11-25 21:48:18
+-- Dump completed on 2026-12-08 22:55:47
