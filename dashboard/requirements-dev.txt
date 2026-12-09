@@ -1,0 +1,3 @@
+# Test dependencies: pip install -r dashboard/requirements-dev.txt
+-r requirements.txt
+pytest>=8,<10

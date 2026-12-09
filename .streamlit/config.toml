@@ -1,0 +1,22 @@
+# Streamlit config for the Full Price Books dashboard.
+# Committed on purpose: no secrets here. Credentials go in .streamlit/secrets.toml
+# (gitignored) or the host's secret settings.
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+# Public app: never show tracebacks or error text on the page
+showErrorDetails = "none"
+
+[theme]
+base = "light"
+primaryColor = "#1F4E79"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F5F9"
+textColor = "#1A1A1A"
+font = "sans serif"

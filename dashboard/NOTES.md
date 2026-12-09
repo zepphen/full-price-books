@@ -9,6 +9,11 @@ Started by Parley on 12/7 (late night) so Aaban can pick it up. Everything here 
 | `dashboard/app.py` | Single-file Streamlit app, 4 tabs + a metrics row |
 | `dashboard/requirements.txt` | streamlit, pandas, pymysql, certifi |
 | `dashboard/secrets.toml.example` | Template for the `[mysql]` secrets block |
+| `dashboard/README.md` | Grader-facing guide: what the app shows, links, run locally (Mac/Linux + PowerShell), DB grants, deploy, tests |
+| `.streamlit/config.toml` | Theme + `headless = true`; committed, no secrets |
+| `Dockerfile`, `.dockerignore`, `dashboard/docker-entrypoint.sh` | Container image (python:3.12-slim, non-root, healthcheck on `/_stcore/health`); secrets mounted at runtime |
+| `render.yaml` | Render Blueprint: one Docker web service `fpb-dashboard` from `main` |
+| `dashboard/ci/dashboard-ci.yml` | CI (copy into `.github/workflows/` to enable) on changes to `dashboard/**`: py_compile + offline pytest |
 | `.gitignore` | Added `**/.streamlit/secrets.toml` (root rule already existed) |
 
 ### Pages (tabs)
@@ -28,18 +33,25 @@ Not built: an order form calling `sp_add_order`. Left out on purpose because it 
 - `st.bar_chart(..., horizontal=True)` needs Streamlit ≥ 1.37 (pinned in requirements).
 
 ## Run locally
+Full steps (Mac/Linux and Windows PowerShell) are in [`dashboard/README.md`](README.md#run-locally). Short version:
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r dashboard/requirements.txt
 mkdir -p .streamlit && cp dashboard/secrets.toml.example .streamlit/secrets.toml   # then fill it in
 streamlit run dashboard/app.py
 ```
-Run from the repo root so Streamlit finds `.streamlit/secrets.toml`.
+Run from the repo root so Streamlit finds `.streamlit/secrets.toml`. Tests: `pip install -r dashboard/requirements-dev.txt && python -m pytest dashboard/tests -q` (offline).
 
-## Deploy (Streamlit Community Cloud)
-1. share.streamlit.io → New app → repo `zepphen/full-price-books`, branch `main`, main file `dashboard/app.py`. It picks up `dashboard/requirements.txt` automatically.
-2. Advanced settings → Secrets: paste the `[mysql]` block with the real values.
+## Deploy
+See [`dashboard/README.md`](README.md#deploy-on-streamlit-community-cloud) for the grader-facing steps.
+
+**Streamlit Community Cloud (12/8 submission):**
+1. share.streamlit.io → Create app → repo `zepphen/full-price-books`, branch `main`, main file `dashboard/app.py`. It picks up `dashboard/requirements.txt` automatically.
+2. Advanced settings → Python 3.12; Secrets: paste the `[mysql]` block with the real values.
 3. Private repo: Streamlit Cloud needs GitHub access to it. The grader also needs the repo link to work → make the repo public (check history for secrets first) or add the professor/TA.
+4. Put the live URL into `dashboard/README.md` in place of `LIVE_LINK_HERE`.
+
+**Render (later):** `render.yaml` + `Dockerfile`. New → Blueprint, then add a Secret File named `secrets.toml` (mounted at `/etc/secrets/secrets.toml`; `dashboard/docker-entrypoint.sh` links it to `~/.streamlit/secrets.toml`). Alternatively set the whole TOML in env var `STREAMLIT_SECRETS_TOML`. The blueprint is for one service on `main`; the dev/staging services in the plan below would be added as more entries.
 
 ## Azure side
 - Networking → public access on, firewall rule for Streamlit Cloud. It has no fixed IPs, so the rule probably has to be 0.0.0.0–255.255.255.255. That's why the read-only user matters.
