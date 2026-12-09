@@ -44,23 +44,8 @@
 -- =====================================================================
 
 
--- =====================================================================
--- SUPPORT TABLE: price_history
--- Stores one row per price change, written automatically by the UPDATE
--- trigger below. Nothing in the application writes to this table directly.
--- =====================================================================
-CREATE TABLE IF NOT EXISTS price_history (
-    history_id  INT AUTO_INCREMENT,
-    isbn       VARCHAR(13)   NOT NULL,
-    old_price   DECIMAL(6, 2) NOT NULL,
-    new_price   DECIMAL(6, 2) NOT NULL,
-    changed_at  DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (history_id),
-    CONSTRAINT fk_price_history_inventory
-        FOREIGN KEY (isbn)
-        REFERENCES inventory (isbn)
-        ON DELETE CASCADE   -- if a book is removed, its history goes with it
-);
+-- price_history (written by trg_inventory_after_update below) is created
+-- in 01_create_schema.sql as Table #10, so run 01 before this file.
 
 
 DROP TRIGGER   IF EXISTS trg_order_details_before_insert;
