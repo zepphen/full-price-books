@@ -29,9 +29,60 @@ SECRETS_ERROR = (
     "hosting platform's secrets settings."
 )
 
+# Palette (matches .streamlit/config.toml)
+NAVY = "#1F4E79"
+ACCENT = "#C8553D"
+MUTED = "#5B6B7F"
+
 st.set_page_config(page_title="Full Price Books", layout="wide")
 # Public page: never show tracebacks, even if started without the repo's .streamlit/config.toml
 st.set_option("client.showErrorDetails", "none")
+
+# ---------------------------------------------------------------------
+# Styling: Streamlit's defaults with the chrome removed and a bit of structure
+# ---------------------------------------------------------------------
+st.markdown(
+    f"""
+<style>
+  /* Hide Streamlit's own chrome: this is a public read-only page */
+  header[data-testid="stHeader"] {{ background: transparent; height: 0; }}
+  [data-testid="stToolbar"], [data-testid="stDecoration"], footer {{ display: none !important; }}
+  [data-testid="stMainBlockContainer"], .block-container {{
+      max-width: 1180px; padding-top: 2rem; padding-bottom: 3rem;
+  }}
+
+  /* Header band */
+  .fpb-hero {{
+      background: linear-gradient(135deg, {NAVY} 0%, #2E6A9E 100%);
+      color: #FFFFFF; border-radius: 14px; padding: 1.6rem 1.9rem 1.4rem; margin-bottom: 1.2rem;
+  }}
+  .fpb-hero .fpb-eyebrow {{
+      font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8;
+  }}
+  .fpb-hero .fpb-title {{ font-size: 2.3rem; font-weight: 700; line-height: 1.15; margin: 0.2rem 0 0.4rem; }}
+  .fpb-hero .fpb-sub {{ font-size: 1rem; opacity: 0.9; margin: 0; }}
+  .fpb-hero a {{ color: #FFFFFF; text-decoration: underline; }}
+
+  /* Metric cards */
+  [data-testid="stMetric"] {{
+      background: #FFFFFF; border: 1px solid #E3E8EF; border-radius: 12px;
+      padding: 0.9rem 1.1rem; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  }}
+  [data-testid="stMetricLabel"] p {{ color: {MUTED}; font-size: 0.85rem; }}
+  [data-testid="stMetricValue"] {{ color: {NAVY}; font-weight: 700; }}
+
+  /* Tabs */
+  .stTabs [data-baseweb="tab-list"] {{ gap: 0.4rem; border-bottom: 1px solid #E3E8EF; }}
+  .stTabs [data-baseweb="tab"] {{ padding: 0.55rem 1rem; border-radius: 8px 8px 0 0; font-weight: 600; }}
+  .stTabs [aria-selected="true"] {{ background: #F2F5F9; }}
+
+  /* Tables and expanders */
+  [data-testid="stDataFrame"], [data-testid="stExpander"] {{ border-radius: 10px; }}
+  h2, h3 {{ color: #1A1A1A; }}
+</style>
+""",
+    unsafe_allow_html=True,
+)
 
 
 # ---------------------------------------------------------------------
@@ -60,12 +111,18 @@ def split_list(text) -> list:
     return [part.strip() for part in text.split(",") if part.strip()]
 
 
+def section(title: str, note: str):
+    """Section heading with a one-line explanation of where the data comes from."""
+    st.subheader(title)
+    st.caption(note)
+
+
 MONEY = "$%.2f"
 
 # Shared column formatting for the tables
 COLUMNS = {
     "isbn": st.column_config.TextColumn("ISBN"),
-    "book_name": st.column_config.TextColumn("Title"),
+    "book_name": st.column_config.TextColumn("Title", width="large"),
     "authors": st.column_config.TextColumn("Authors"),
     "genres": st.column_config.TextColumn("Genres"),
     "publisher_name": st.column_config.TextColumn("Publisher"),
@@ -74,7 +131,7 @@ COLUMNS = {
     "unique_customers": st.column_config.NumberColumn("Customers", format="%d"),
     "revenue": st.column_config.NumberColumn("Revenue", format=MONEY),
     "stock": st.column_config.NumberColumn("In stock", format="%d"),
-    "average_rating": st.column_config.NumberColumn("Rating", format="%.1f"),
+    "average_rating": st.column_config.NumberColumn("Rating", format="%.1f ★"),
     "review_count": st.column_config.NumberColumn("Reviews", format="%d"),
     "order_id": st.column_config.NumberColumn("Order", format="%d"),
     "purchase_date": st.column_config.DateColumn("Purchase date"),
@@ -93,11 +150,44 @@ def show_table(df: pd.DataFrame, **kwargs):
     st.dataframe(df, column_config=COLUMNS, hide_index=True, width="stretch", **kwargs)
 
 
+def bar_chart(df: pd.DataFrame, x: str, y: str, horizontal: bool = False, money: bool = False):
+    """One consistent Altair bar style for every bar chart on the page."""
+    value_axis = alt.Axis(format="$,.0f" if money else "d", grid=True, title=None)
+    if horizontal:
+        enc = {
+            "x": alt.X(f"{x}:Q", axis=value_axis),
+            "y": alt.Y(f"{y}:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260)),
+        }
+    else:
+        enc = {
+            "x": alt.X(f"{x}:N", title=None, axis=alt.Axis(labelAngle=0)),
+            "y": alt.Y(f"{y}:Q", axis=value_axis),
+        }
+    chart = (
+        alt.Chart(df)
+        .mark_bar(color=NAVY, cornerRadiusEnd=3)
+        .encode(**enc, tooltip=list(df.columns))
+        .properties(height=max(220, 28 * len(df)) if horizontal else 280)
+        .configure_view(strokeWidth=0)
+        .configure_axis(labelColor=MUTED, gridColor="#EEF1F5", domain=False)
+    )
+    st.altair_chart(chart, width="stretch")
+
+
 # ---------------------------------------------------------------------
 # Header
 # ---------------------------------------------------------------------
-st.title("Full Price Books")
-st.caption("CS 3743 Database Systems, UTSA, Fall 2026. Live, read-only data from Azure Database for MySQL 8.")
+st.markdown(
+    f"""
+<div class="fpb-hero">
+  <div class="fpb-eyebrow">CS 3743 Database Systems · UTSA · Fall 2026</div>
+  <div class="fpb-title">Full Price Books</div>
+  <p class="fpb-sub">Live, read-only data from the team's Azure Database for MySQL 8 bookstore.
+  Source and SQL: <a href="{REPO_URL}" target="_blank">{REPO_URL.removeprefix("https://")}</a></p>
+</div>
+""",
+    unsafe_allow_html=True,
+)
 
 totals = load(db.summary_counts)
 if totals is None:
@@ -108,6 +198,7 @@ c1.metric("Books", f"{totals['books']:,}")
 c2.metric("Customers", f"{totals['customers']:,}")
 c3.metric("Orders", f"{totals['orders']:,}")
 c4.metric("Copies in stock", f"{totals['copies_in_stock']:,}")
+st.write("")
 
 tab_sales, tab_stock, tab_revenue, tab_prices = st.tabs(
     ["Book sales", "Stock levels", "Revenue report", "Price history"]
@@ -117,14 +208,13 @@ tab_sales, tab_stock, tab_revenue, tab_prices = st.tabs(
 # Book sales (v_book_sales view)
 # ---------------------------------------------------------------------
 with tab_sales:
-    st.subheader("Sales by book")
-    st.caption("From the v_book_sales view: one row per book, joining 7 tables.")
+    section("Sales by book", "From the v_book_sales view: one row per book, joining 7 tables.")
     sales = load(db.book_sales)
     if sales is not None:
         all_genres = sorted({g for text in sales["genres"] for g in split_list(text)})
         f1, f2 = st.columns([1, 1])
         picked = f1.multiselect("Genres", all_genres, placeholder="All genres", key="sales_genres")
-        search = f2.text_input("Search title or author", key="sales_search").strip()
+        search = f2.text_input("Search title or author", key="sales_search", placeholder="e.g. Tolkien").strip()
 
         shown = sales
         if picked:
@@ -145,17 +235,7 @@ with tab_sales:
                 chart = pd.DataFrame(
                     {"Title": top["book_name"].astype(str), "Copies sold": top["copies_sold"].fillna(0)}
                 )
-                # Altair directly so the bars keep best-seller order
-                bars = (
-                    alt.Chart(chart)
-                    .mark_bar()
-                    .encode(
-                        x=alt.X("Copies sold:Q"),
-                        y=alt.Y("Title:N", sort="-x", title=None),
-                        tooltip=["Title", "Copies sold"],
-                    )
-                )
-                st.altair_chart(bars)
+                bar_chart(chart, x="Copies sold", y="Title", horizontal=True)
             st.caption(f"{len(shown)} of {len(sales)} books")
             show_table(shown)
 
@@ -163,7 +243,7 @@ with tab_sales:
 # Stock levels
 # ---------------------------------------------------------------------
 with tab_stock:
-    st.subheader("Stock levels")
+    section("Stock levels", "From inventory joined to publishers, lowest stock first.")
     stock = load(db.stock_levels)
     if stock is not None:
         threshold = st.slider("Low-stock threshold", 0, 20, 5, key="stock_threshold")
@@ -179,10 +259,15 @@ with tab_stock:
         m2.metric("Sold out", sold_out)
 
         def styled(df):
-            """Red background for sold-out rows, prices with 2 decimals."""
+            """Red background for sold-out rows, amber for low, prices with 2 decimals."""
 
             def highlight(row):
-                color = "background-color: rgba(255, 75, 75, 0.25)" if row["status"] == "Sold out" else ""
+                if row["status"] == "Sold out":
+                    color = "background-color: rgba(200, 85, 61, 0.18)"
+                elif row["status"] == "Low":
+                    color = "background-color: rgba(240, 180, 60, 0.16)"
+                else:
+                    color = ""
                 return [color] * len(row)
 
             return df.style.apply(highlight, axis=1).format({"buy_price": "${:,.2f}"}, na_rep="")
@@ -202,10 +287,10 @@ with tab_stock:
 # Revenue report (stored procedure sp_revenue_report)
 # ---------------------------------------------------------------------
 with tab_revenue:
-    st.subheader("Revenue report")
-    st.caption(
+    section(
+        "Revenue report",
         "Calls the stored procedure sp_revenue_report(start, end, @total). "
-        "Revenue is copies sold times the book's current price, as in fn_order_total."
+        "Revenue is copies sold times the book's current price, as in fn_order_total.",
     )
     date_range = load(db.purchase_date_range)
     if date_range is not None:
@@ -225,9 +310,11 @@ with tab_revenue:
             report = load(db.revenue_report, start, end)
             if report is not None:
                 rows, total = report
-                m1, m2 = st.columns(2)
+                m1, m2, m3 = st.columns(3)
                 m1.metric("Total revenue", f"${total:,.2f}")
                 m2.metric("Orders", f"{len(rows):,}")
+                avg = total / len(rows) if len(rows) else 0.0
+                m3.metric("Average order", f"${avg:,.2f}")
                 if rows.empty:
                     st.info("No orders in this date range.")
                 else:
@@ -243,15 +330,17 @@ with tab_revenue:
                     )
                     if not by_month.empty:
                         st.markdown("**Revenue by month**")
-                        st.bar_chart(by_month, x="Month", y="Revenue")
+                        bar_chart(by_month, x="Month", y="Revenue", money=True)
                     show_table(rows)
 
 # ---------------------------------------------------------------------
 # Price history (written by trg_inventory_after_update)
 # ---------------------------------------------------------------------
 with tab_prices:
-    st.subheader("Price history")
-    st.caption("Rows are written by the trg_inventory_after_update trigger whenever a book's price changes.")
+    section(
+        "Price history",
+        "Rows are written by the trg_inventory_after_update trigger whenever a book's price changes.",
+    )
     history = load(db.price_history)
     if history is not None:
         if history.empty:
@@ -285,6 +374,8 @@ triggers, a view and stored procedures, hosted on Azure Database for MySQL.
 This dashboard is **read-only**. It connects with a database user that can only
 run SELECT queries and the sp_revenue_report procedure, so nothing on this page
 can change the data. Results are cached for up to {db.CACHE_TTL} seconds.
+
+Team: Aaban Moiz, Chris Guzman, David Hershey, Nicolas Giot.
 
 Source code and SQL scripts: [{REPO_URL}]({REPO_URL})
 """

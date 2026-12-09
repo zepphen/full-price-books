@@ -103,4 +103,12 @@ pip install -r dashboard/requirements-dev.txt
 python -m pytest dashboard/tests -q
 ```
 
-GitHub Actions can run (copy `dashboard/ci/dashboard-ci.yml` into `.github/workflows/` to enable it) the same tests and a compile check on every push or pull request that touches `dashboard/`, the `Dockerfile` or `.streamlit/config.toml`.
+## CI/CD
+
+- **CI:** GitHub Actions (`.github/workflows/dashboard-ci.yml`) runs on every push and pull request that touches the dashboard, the `Dockerfile`, `render.yaml` or `.streamlit/config.toml`. It compiles the app, runs these offline tests and builds the Docker image.
+- **CD:** Render deploys `main` automatically, but only after those checks pass (`autoDeployTrigger: checksPass` in `render.yaml`). A red CI run never reaches fullpricebooks.com.
+- **Domain:** fullpricebooks.com is on Cloudflare (proxied) in front of the Render service.
+
+## How this dashboard was built (AI use)
+
+Following the course's generative AI guidelines, we disclose that this dashboard was built with agentic coding: the team directed Claude (Anthropic), running through our Parley Discord bot and Claude Code, which wrote and edited code in this repository under our instructions. Every AI-assisted commit is labeled with a `Co-authored-by` line, so the commit history shows exactly which changes it made. The team chose the features, the database objects each page uses, the security model (read-only user, no error details on the public page) and the hosting setup, reviewed the changes, and tested them against our live database. The project report has the full statement.
