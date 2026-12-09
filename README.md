@@ -5,12 +5,17 @@
 **A MySQL backend for an online bookstore**
 *CS 3743 Database Systems · UTSA · Fall 2026*
 
+**Live dashboard: [fullpricebooks.com](https://fullpricebooks.com)**
+
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=flat-square&logo=mysql&logoColor=white)
 ![Azure](https://img.shields.io/badge/Hosted_on-Azure_Database-0078D4?style=flat-square&logo=microsoftazure&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Google Books API](https://img.shields.io/badge/Data-Google_Books_API-4285F4?style=flat-square&logo=google&logoColor=white)
 ![Tables](https://img.shields.io/badge/tables-10-2bb673?style=flat-square)
 ![Triggers](https://img.shields.io/badge/triggers-3-2bb673?style=flat-square)
+![Streamlit](https://img.shields.io/badge/Dashboard-Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![Render](https://img.shields.io/badge/Deployed_on-Render-46E3B7?style=flat-square&logo=render&logoColor=white)
+[![dashboard-ci](https://github.com/zepphen/full-price-books/actions/workflows/dashboard-ci.yml/badge.svg)](https://github.com/zepphen/full-price-books/actions/workflows/dashboard-ci.yml)
 
 </div>
 
@@ -53,6 +58,20 @@ Triggers keep the data consistent on their own. Selling a book lowers its stock,
 
 `sql/03_queries.sql` holds ten queries a store manager would actually ask: best sellers and revenue, genre and publisher performance, the full catalog, author and customer activity, order history, and stock levels. Together they use joins, aggregates, `DISTINCT`, subqueries, a CTE, a window function, string concatenation and `ORDER BY`.
 
+## ◆ Dashboard
+
+A read-only web dashboard runs on top of the live database at **[fullpricebooks.com](https://fullpricebooks.com)**. Every page is built on one of the database objects above:
+
+| Page | Database object |
+|---|---|
+| Summary | Counts of books, customers, orders and copies in stock |
+| Book sales | The `v_book_sales` view, with genre and title/author filters |
+| Stock levels | `inventory` joined to `publishers`, with a low-stock threshold |
+| Revenue report | `CALL sp_revenue_report(start, end, @total)` for any date range |
+| Price history | The `price_history` table filled by `trg_inventory_after_update` |
+
+It connects as a read-only MySQL user (SELECT, plus EXECUTE on `sp_revenue_report` and `fn_order_total` only) over TLS, so nothing on the site can change the data. GitHub Actions tests the app and builds its Docker image on every change, and Render deploys `main` only after those checks pass. Setup and local run instructions are in [`dashboard/README.md`](dashboard/README.md).
+
 ## ◆ Repository layout
 
 ```
@@ -67,15 +86,19 @@ full-price-books/
 ├── backup/       ▸ MySQL Workbench export of the full database
 ├── data/         ▸ raw book data pulled from Google Books
 ├── scripts/      ▸ data generator and submission packager
-├── dashboard/    ▸ web dashboard connected to the database
-└── docs/         ▸ ERD and other documents
+├── dashboard/    ▸ Streamlit dashboard, its tests and setup guide
+├── docs/         ▸ ERD and other documents
+├── .github/      ▸ CI workflow (tests and Docker build)
+├── .streamlit/   ▸ dashboard theme and settings (no secrets)
+├── Dockerfile    ▸ container image for the dashboard
+└── render.yaml   ▸ Render deployment settings
 ```
 
 ## ◆ Getting started
 
 **Option 1: restore the backup**
 
-Import `backup/Full_Price_Books_Workbench_Export.sql` in MySQL Workbench (*Server → Data Import*) or run it from the command line. It recreates the schema, data, triggers, procedures, function and view in one step.
+Import `backup/Full_Price_Books_Workbench_Export.sql` in MySQL Workbench (*Server → Data Import*) or run it from the command line. It creates the `full_price_books_db` database and recreates the schema, data, triggers, procedures, function and view in one step.
 
 **Option 2: build it from the SQL files**
 
