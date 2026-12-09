@@ -3,14 +3,14 @@
 -- Full Price Books -- Step 1: Schema creation
 --
 -- Purpose:
---   Creates the database and its 9 tables for an online bookstore: the
+--   Creates the database and its 10 tables for an online bookstore: the
 --   books it sells (inventory) with their publishers, authors and genres,
---   and the customers who buy them through orders.
+--   and the customers who buy them through orders, plus a price_history log.
 --
 -- Tables are created parent-first so every FOREIGN KEY points at a table
 -- that already exists:
 --   publishers -> inventory -> customers -> orders -> authors -> genres
---   -> order_details -> book_authors -> book_genres
+--   -> order_details -> book_authors -> book_genres -> price_history
 --
 -- Many-to-many relationships use associative tables with composite
 -- primary keys: order_details (orders <-> books), book_authors
@@ -35,7 +35,8 @@ CREATE TABLE IF NOT EXISTS publishers (
 -- The books the store sells, identified by ISBN-13. Holds the price a
 -- customer pays (buy_price), copies in stock, and the average reader
 -- rating with the number of reviews behind it. CHECK constraints keep
--- price, stock and review count non-negative and the rating between 1 and 5.
+-- price, stock and review count non-negative and the rating between 1 and 5
+-- (NULL when a book has no rating yet).
 CREATE TABLE IF NOT EXISTS inventory (
     isbn VARCHAR(13),
     publisher_id INT NOT NULL,
@@ -43,7 +44,7 @@ CREATE TABLE IF NOT EXISTS inventory (
     release_date DATE NOT NULL,
     buy_price DECIMAL(6, 2) NOT NULL,
     stock INT NOT NULL DEFAULT 0,
-    average_rating DECIMAL(2, 1) NOT NULL DEFAULT 1,
+    average_rating DECIMAL(10, 1) DEFAULT NULL,
     review_count INT NOT NULL DEFAULT 0,
     PRIMARY KEY (isbn),
     CONSTRAINT fk_inventory_publishers
@@ -154,4 +155,20 @@ CREATE TABLE IF NOT EXISTS book_genres (
 	CONSTRAINT fk_book_genres_inventory
 		FOREIGN KEY (isbn)
         REFERENCES inventory (isbn)
+);
+
+# Table #10: Price History
+-- One row per price change, written automatically by the UPDATE trigger
+-- trg_inventory_after_update (04). Nothing writes to it directly.
+CREATE TABLE IF NOT EXISTS price_history (
+    history_id INT AUTO_INCREMENT,
+    isbn VARCHAR(13) NOT NULL,
+    old_price DECIMAL(6, 2) NOT NULL,
+    new_price DECIMAL(6, 2) NOT NULL,
+    changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (history_id),
+    CONSTRAINT fk_price_history_inventory
+        FOREIGN KEY (isbn)
+        REFERENCES inventory (isbn)
+        ON DELETE CASCADE   -- if a book is removed, its history goes with it
 );
